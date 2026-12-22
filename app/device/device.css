@@ -1,0 +1,8 @@
+.devicePanel .deviceCard{padding:20px;border-radius:4px;background:#121215;border:1px solid #27272a;margin-top:16px}
+.devicePanel h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px;letter-spacing:-.4px}
+.devicePanel .deviceCard p{font-size:14px;margin:10px 0 16px}
+.devicePanel small{display:block;margin-top:18px;text-transform:uppercase;letter-spacing:.08em}
+.devicePanel .deviceCard label{padding:12px;font-size:13px;color:#eee}
+.devicePanel input{flex:none;accent-color:#f59e0b;width:18px;height:18px}
+.deviceCard button:disabled{opacity:.5}
+.deviceCard button:not(.action){border:1px solid #38383e;margin-top:10px;padding:12px}

@@ -1,0 +1,75 @@
+begin;
+do $$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); r uuid; ar uuid; m uuid:=gen_random_uuid(); prior bigint; x uuid; d jsonb;
+begin
+ insert into auth.users(id) values(a),(b),(c);
+ insert into public.profiles(id,username,display_name) values(a,'mono_check_a','A'),(b,'mono_check_b','B'),(c,'mono_check_c','C');
+ insert into auth.sessions(id,user_id,created_at) values(a,a,now()),(b,b,now()),(c,c,now());
+ select public_ref into r from public.profiles where id=b;
+ select public_ref into ar from public.profiles where id=a;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',a)::text,true);
+ if public.mono_connect('mono_check_b','request')<>'ok' or public.mono_standard(r) is not null then raise exception 'pending'; end if;
+perform set_config('request.jwt.claim.sub',b::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',b,'session_id',b)::text,true);
+ if public.mono_connect('mono_check_a','accept')<>'ok' then raise exception 'accept'; end if;
+ if not exists(select from public.mono_directory() where ref=ar) or not exists(select from public.mono_card(ar)) then raise exception 'card'; end if;
+ reset role;
+ if has_table_privilege('authenticated','mono_private.standard_messages','select') or
+ has_table_privilege('authenticated','mono_private.standard_messages','insert') or
+ has_function_privilege('anon','public.mono_standard(uuid,uuid,text)','execute') then raise exception 'grants'; end if;
+ set local role authenticated;
+ if public.mono_standard(ar,gen_random_uuid(),'   ') is not null or
+ public.mono_standard(ar,gen_random_uuid(),repeat('a',1501)) is not null then raise exception 'validation'; end if;
+ perform public.mono_standard(ar,m,'test');
+ if public.mono_standard(ar,m,'different') is not null then raise exception 'conflicting retry'; end if;
+ if jsonb_array_length(public.mono_standard(ar,m,'test')) is distinct from 1 then raise exception 'retry';end if;
+perform set_config('request.jwt.claim.sub',c::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',c,'session_id',c)::text,true);
+ if public.mono_standard(r) is not null or public.mono_standard(r,m,'test') is not null or exists(select from public.mono_card(ar)) then raise exception 'privacy'; end if;
+perform set_config('request.jwt.claim.sub',a::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',a)::text,true);
+ if public.mono_standard(r)->0->>'body' is distinct from 'test' then raise exception 'read'; end if;
+ reset role;
+ select count(*) into prior from realtime.messages where topic='mono:people:'||b::text and event='changed' and private;
+ set local role authenticated;
+ if public.mono_standard(r,gen_random_uuid(),'reply')->1->>'own' is distinct from 'true' then raise exception 'outgoing'; end if;
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',b,'session_id',b)::text,true);
+ if public.mono_standard(ar)->1->>'body' is distinct from 'reply' or public.mono_standard(ar)->1->>'own' is distinct from 'false' then raise exception 'incoming'; end if;
+ reset role;
+ if (select count(*) from realtime.messages where topic='mono:people:'||b::text and event='changed' and private)<>prior+1 then raise exception 'private broadcast'; end if;
+ set local role authenticated;
+ x:=(public.mono_chat(ar,'read')->0->>'rid')::uuid;
+ if x is null or public.mono_identity(ar) is null then raise exception 'rows';end if;
+ perform public.mono_pulse();
+ perform public.mono_chat(ar,'typing');
+ d:=public.mono_chat(ar,'send',jsonb_build_object('mid',gen_random_uuid(),'body','quote','reply',x));
+ if d->2->'quote'->>'body' is distinct from 'test' then raise exception 'quote';end if;
+ if public.mono_chat(ar,'send',jsonb_build_object('mid',gen_random_uuid(),'body','bad','reply',gen_random_uuid())) is not null then raise exception 'reference';end if;
+ if public.mono_chat(ar,'react',jsonb_build_object('id',x,'mark','heart'))->0->>'mine' is distinct from 'heart' then raise exception 'reaction'; end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',a)::text,true);
+ if (public.mono_inbox()->0->>'unread')::int is distinct from 2 or not (public.mono_pulse() ? r::text) then raise exception 'unread';end if;
+ perform public.mono_chat(r,'ack',jsonb_build_object('loaded',array[x]));
+ d:=public.mono_chat(r,'read');
+ if d->0->>'delivered' is null or d->0->>'seen' is not null or d->0->>'theirs' is distinct from 'heart' then raise exception 'delivery';end if;
+ perform public.mono_chat(r,'ack',jsonb_build_object('seen',array[x]));
+ if (public.mono_inbox()->0->>'unread')::int is distinct from 1 then raise exception 'seen';end if;
+perform set_config('request.jwt.claim.sub',c::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',c,'session_id',c)::text,true);
+ if public.mono_chat(r,'read') is not null or public.mono_chat(r,'typing') is not null or public.mono_identity(r) is not null then raise exception 'outsider';end if;
+perform set_config('request.jwt.claim.sub',b::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',b,'session_id',b)::text,true);
+ 
+ reset role;
+ delete from auth.sessions where id=b;
+ set local role authenticated;
+ if public.mono_chat(ar,'read') is not null or public.mono_standard(ar) is not null or public.mono_standard(ar,gen_random_uuid(),'revoked') is not null then raise exception 'revocation'; end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',a)::text,true);
+ perform public.mono_connect('mono_check_b','block');
+ if public.mono_chat(r,'read') is not null or public.mono_standard(r) is not null or public.mono_standard(r,m,'test') is not null then raise exception 'blocked'; end if;
+end $$;
+rollback;

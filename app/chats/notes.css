@@ -1,0 +1,68 @@
+.hub .notesRail header,.noteSheet header,.noteBy,.noteBy span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.notesRail section,.noteSheet section{padding:16px;min-height:0;overflow:auto}
+.hub .feedCard{display:block;position:relative;padding:16px;margin:12px 0;background:#19191c;border:1px solid #303034;border-radius:3px;overflow:hidden}
+.hub a.feedCard:hover,.hub a.feedCard:focus-visible{background:#202024;border-color:#46464a}
+.feedCard p{font:19px/1.45 Georgia,serif;white-space:pre-wrap;color:#fafafa;margin:14px 0 18px;overflow-wrap:anywhere}
+.noteBy b,.noteBy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteBy span{font-size:12px;color:#c4c4ca;flex:none}
+.noteBy svg{width:15px}
+.feedCard>i{position:absolute;bottom:0;left:0;width:100%;height:1px;transform-origin:left;background:#999}
+.emptyNotes{margin:18% auto;text-align:center;line-height:1.55;max-width:220px}
+.emptyNotes svg{width:32px;height:32px;margin-bottom:10px;color:var(--muted)}
+.noteSheet{width:min(420px,100%);max-width:100%;max-height:90dvh;overflow:auto}
+.noteSheet[open]{display:flex;flex-direction:column}
+.noteSheet header{min-height:60px}
+.noteSheet textarea{width:100%;resize:vertical;min-height:145px;font-size:17px}
+.noteSheet form p{margin:10px 0}
+.noteSheet form button{padding:10px 18px}
+.hub .openNotes,.hub .floatDock{display:none}
+@media(max-width:1024px){
+ .hub .notesRail{display:none}
+ .hub .openNotes{display:flex;position:fixed;right:28px;top:32px;background:#222226}
+ .hub article>header{padding-right:62px}
+ .noteSheet{margin:0 0 0 auto;height:100dvh;max-height:100dvh}
+}
+@media(max-width:767px){
+ .hub[data-view=list] .chatDock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .hub[data-view=list] .floatDock{display:flex;padding:8px 14px;white-space:nowrap;z-index:3;gap:14px}
+ .floatDock a,.floatDock button{font-size:13px;gap:6px}
+ .floatDock a{color:var(--gold)}
+ .hub .openNotes{top:15px;right:14px}
+ .hub[data-view=list] .openNotes{display:none}
+ .hub .threadTop>small{display:none}
+ .noteSheet{margin:auto 0 0;width:100%;height:auto;max-height:90dvh;padding-bottom:env(safe-area-inset-bottom)}
+ .noteSheet section{min-height:190px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .noteSheet[open]{animation:sheetIn .18s ease-out}
+ @keyframes sheetIn{from{opacity:.3;transform:translateY(12px)}}
+}
+.hub .notesRail header,.hub .noteSheet header{background:var(--frost);backdrop-filter:blur(22px)}
+.hub .notesRail section,.hub .noteSheet section{padding:12px}
+.hub .noteSheet header button:last-child{margin-left:0}
+.hub .feedCard{margin:0 0 12px;background:#17171a;border:1px solid #29292d;box-shadow:inset 0 1px #ffffff04}
+.hub .feedCard .avatar,.hub .feedCard .miniPhoto{width:28px;height:28px}
+.hub .feedCard .avatar i{font-size:11px}
+.feedCard .noteBy{font-size:13px;gap:8px;justify-content:flex-start}
+.feedCard .noteBy small{margin-left:auto;flex:none}
+.feedCard p{font:19px/1.43 Georgia,serif;letter-spacing:-.15px;margin:16px 0;color:#e4e4e7}
+.noteFoot{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.noteFoot svg{width:16px}
+.feedCard:hover>i{background:var(--gold)}
+.hub .noteDraft{padding:4px 0 16px}
+.hub .noteDraft textarea{height:112px;min-height:100px;background:#1b1b1e;font:18px/1.45 Georgia,serif;padding:13px}
+.hub .noteDraft p{font-size:12px;margin:6px 0 12px}
+.hub .noteDraft .noteBy small{margin-right:auto}
+.hub .noteDraft button{font-size:13px;padding:9px 12px}
+.hub .emptyNotes{margin:0 auto;max-width:none;padding:34px 18px 24px;border:1px solid #29292d;background:linear-gradient(150deg,#1a1a1e,#141417);border-radius:3px}
+.emptyNotes .paper{width:44px;height:48px;display:grid;place-items:center;border:1px solid #46464d;box-shadow:4px 4px #1d1d22,5px 5px #35353b;background:#252529;margin:0 auto 20px;border-radius:3px;transform:rotate(-6deg)}
+.paper svg{width:22px;height:22px;color:#eee;margin:0}
+.emptyNotes h2{font:normal 23px/1.4 Georgia,serif;letter-spacing:-.5px}
+.emptyNotes p{max-width:210px;margin:6px auto 18px}
+.emptyNotes button{margin:auto;border:1px solid #38383f;padding:9px 12px;font-size:13px}
+@media(prefers-reduced-motion:no-preference){.hub .feedCard{transition:background .2s,border-color .2s}}
+.emptyNotes button svg{width:16px;height:16px;margin:0}
+@media(max-width:767px){
+ .hub .noteSheet[open]{height:fit-content;max-height:90dvh}
+ .hub .noteSheet section{flex:0 1 auto;min-height:0}
+}

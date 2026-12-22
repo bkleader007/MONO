@@ -1,0 +1,15 @@
+.people{display:block;overflow:auto;padding:0 22px 50px}
+.directory{max-width:680px;margin:auto}
+.directory header{padding:0;justify-content:space-between}
+.directory a{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+.directory h1{margin:48px 0 4px;font-size:clamp(40px,7vw,60px);letter-spacing:-.065em}
+.directory p{font-size:15px;overflow-wrap:anywhere}
+.directory form,.contact{display:flex;gap:10px;padding:0;flex-wrap:wrap}
+.directory .invite{margin:24px 0 16px}
+.invite label{flex:1;min-width:170px;padding:14px}
+.invite button{padding:14px;justify-content:space-between}
+.directory section{margin:32px 0;border-top:1px solid var(--line);padding:22px 0}
+.directory h2{margin-bottom:18px}
+.contact{padding:18px;background:#121215;border:1px solid var(--line);align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.contact button{text-transform:capitalize;min-height:42px}
+@media(max-width:520px){.invite button{width:100%}.directory header strong{font-size:18px}.directory header a{max-width:53%;overflow-wrap:anywhere}}
